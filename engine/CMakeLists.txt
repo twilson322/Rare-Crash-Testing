@@ -1,0 +1,23 @@
+cmake_minimum_required(VERSION 3.16)
+project(rare_crash_testing CXX)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+if(NOT CMAKE_BUILD_TYPE)
+  set(CMAKE_BUILD_TYPE Release)
+endif()
+find_package(Threads REQUIRED)
+
+add_library(crash src/random.cpp src/scenario.cpp src/drive.cpp src/estimate.cpp)
+target_include_directories(crash PUBLIC include)
+target_compile_options(crash PRIVATE -Wall -Wextra)
+target_link_libraries(crash PUBLIC Threads::Threads)
+
+foreach(app estimate study)
+  add_executable(${app} apps/${app}.cpp)
+  target_link_libraries(${app} crash)
+endforeach()
+add_executable(crash_tests tests/crash_tests.cpp)
+target_link_libraries(crash_tests crash)
+
+enable_testing()
+add_test(NAME crash COMMAND crash_tests WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}/..)

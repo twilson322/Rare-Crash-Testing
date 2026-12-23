@@ -1,0 +1,8 @@
+[
+  {"change": "as assumed", "probability": 2.507177e-06, "relative_error": 0.05113879, "drives": 384000, "crashes": 63430},
+  {"change": "twice as many drivers brake", "probability": 4.538554e-06, "relative_error": 0.05269613, "drives": 376000, "crashes": 63270},
+  {"change": "they brake 25% harder", "probability": 3.560367e-06, "relative_error": 0.01903752, "drives": 388000, "crashes": 64709},
+  {"change": "cars merge 20% closer", "probability": 2.071567e-06, "relative_error": 0.04527968, "drives": 396000, "crashes": 54470},
+  {"change": "cars merge 25% faster", "probability": 2.711735e-06, "relative_error": 0.01818336, "drives": 388000, "crashes": 67260},
+  {"change": "closing in 25% faster", "probability": 7.315018e-06, "relative_error": 0.01524623, "drives": 376000, "crashes": 75511}
+]

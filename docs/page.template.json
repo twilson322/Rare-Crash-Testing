@@ -1,0 +1,117 @@
+{
+ "summary": "A simulated self-driving car, tested against cars that cut in, with a fast way to measure crashes that happen once in hundreds of thousands of drives.",
+ "coverAlt": "A yellow car cutting in front of a blue self-driving car on a highway at dusk",
+ "dek": "A good self-driving car crashes so rarely that you can hardly test it. I built a simulation that goes looking for the crashes, measures how often they happen, and says how to prevent them.",
+ "figures": [
+  {"value": "1 in {firstIn}", "label": "cut-ins ends in a crash with my first car, which ignores how hard the other car brakes"},
+  {"value": "1 in {finalIn}", "label": "cut-ins ends in a crash with the final car, while it drives itself"},
+  {"value": "{fewer}×", "label": "fewer simulated drives than testing at random, for an equally sure answer on the final car"},
+  {"value": "{countDrives} million", "label": "random drives that I simulated to check the fast method"}
+ ],
+ "driveIntro": "You drive the yellow car. Cut in front of the blue one and try to make it crash. That is easy with an extreme move, so look for the most ordinary one that still works.",
+ "driveNote": "The rarity compares your cut-in with the most ordinary one in my assumed traffic. A crash counts for your best score if it happens in more than half of {tries} drives with new sensor errors.",
+ "countIntro": "How often does the car crash? One way is to drive at random and count. The other finds the dangerous cut-ins first and drives those far more often.",
+ "countNote": "Each drive tested more often than it happens counts for less in the answer, by exactly the same factor.",
+ "story": [
+  {"heading": "The Problem", "text": "On a highway, a car can move into your lane at any moment. A self-driving car has to notice it and brake in time. When crashes are very rare, driving at random finds almost none of them."},
+  {"heading": "The Drive", "text": "I wrote a simulation in C++ of one cut-in. The sensors make errors and miss things in spray. The car needs a few looks before it believes what it sees, and its brakes take time to build up."},
+  {"heading": "The Search", "text": "A search starts from ordinary drives and moves step by step to those that need harder braking, until some crash. That shows which kinds of cut-ins are dangerous."},
+  {"heading": "The Count", "text": "Then the simulation drives mostly those cut-ins. Statistics turns the crashes back into how often they would happen in normal traffic. I checked the result against {countDrives} million random drives."},
+  {"heading": "The Fix", "text": "Every crash is driven again with one thing made ordinary. If that prevents it, the thing was a cause. The causes told me which parts of the car to change."}
+ ],
+ "section": ["What happens in the blue car between a cut-in and the brakes."],
+ "sectionLabels": [
+  ["look", "The sensors look {looksPerSecond} times a second and can miss a car that is far away or in spray"],
+  ["believe", "It needs {firstLooks} of the last 5 looks before it believes a car is there, or {finalLooks} in the final car"],
+  ["judge", "It works out how hard it must brake to stop in time"],
+  ["wait", "The computer takes {reaction} s to react"],
+  ["brake", "The brakes build up over about {brakeLag} s, and the road sets the limit"]
+ ],
+ "results": [
+  {
+   "short": "Three cars",
+   "heading": "From 1 in {firstIn} to 1 in {finalIn}",
+   "chart": "@cars",
+   "text": [
+    "The better car also watches how hard the other car brakes. The final car needs only two looks, keeps 2 s of distance, and hands over to the driver in thick spray, which is about 1% of the time.",
+    "While it hands over, the driver is in charge. Those drives do not count as safe or unsafe here."
+   ]
+  },
+  {
+   "short": "Check by counting",
+   "heading": "Both Ways Give the Same Answer",
+   "chart": "@methods",
+   "text": [
+    "Averaged over {repeats} runs, the fast method and the plain count agree within {worstMismatch}% for all three cars. The count is uncertain too, by up to {countUncertainty}% for the final car.",
+    "The table shows how sure a single run is. To match one run of the fast method on the final car, plain counting needs about {countNeeded} drives. The fast one used {fastDrives}."
+   ]
+  },
+  {
+   "short": "Many repeats",
+   "heading": "Can It Be Trusted Every Time?",
+   "chart": "@repeats",
+   "text": [
+    "A fast method is only useful if it knows how wrong it can be. I ran each one {repeats} times. Its range should hold the right answer in about 95% of the runs.",
+    "The fast method holds it in {rightLow}% to {rightHigh}% of the runs. The low end is the final car, where the range is a little too narrow. The step by step search alone only manages {stepsLow}% to {stepsHigh}%, so I just use it to find where to look."
+   ]
+  },
+  {
+   "short": "Causes",
+   "heading": "What Causes the Crashes",
+   "chart": "@causes",
+   "text": [
+    "This table drives every crash again with one thing made ordinary. It shows how many of the crashes that prevents. One crash can have several causes, so the columns add up to more than 100%.",
+    "The first car crashes when the other car brakes. The better car crashes in spray, where it sees too little. What is left for the final car is mostly slippery roads and cars that cut in much slower."
+   ]
+  },
+  {
+   "short": "Fixes",
+   "heading": "One Change at a Time",
+   "chart": "@fixes",
+   "text": [
+    "I made each change alone to the better car. Handing over in thick spray prevents the most crashes. Seeing farther and believing sooner each prevent about half.",
+    "Faster brakes and a longer distance do little here, because most of these crashes start with seeing the car too late."
+   ]
+  },
+  {
+   "short": "Closing speed",
+   "heading": "Rare Moves Cause Most Crashes",
+   "chart": "@speeds",
+   "text": [
+    "In {slowTraffic}% of cut-ins, the blue car is at most {speedStep} km/h faster than the car that moves in. For the first car, crashes are spread in the same way.",
+    "The final car handles those well. Only {slowCrashes}% of its crashes happen there, so testing ordinary cut-ins would miss nearly all of them."
+   ]
+  },
+  {
+   "short": "Assumptions",
+   "heading": "How Much Depends on the Traffic",
+   "chart": "@assumptions",
+   "text": [
+    "I assumed how people drive, so the crash rates are only as good as that. Changing one assumption at a time moves the final car's rate by up to {worstAssumption} times.",
+    "Use these numbers to compare designs. They do not say how often a car on the road would crash."
+   ]
+  }
+ ],
+ "log": [
+  {"title": "Sure of a Wrong Answer", "symptom": "Both fast methods said the better car crashes less than once in a billion cut-ins. Counting said once in about {betterIn}.", "cause": "I scored danger by the smallest distance between the cars. Following closely at the same speed is harmless, so the search went to the wrong place.", "fix": "The score is now the hardest braking the car ever needed."},
+  {"title": "Some Crashes Were Missed", "symptom": "The same search gave different answers when I ran it again.", "cause": "There are several separate kinds of crash, and each run found only some of them.", "fix": "Six searches now run first, and the drives after them spread out wider than the crashes they found."},
+  {"title": "It Ignored the Brake Lights", "symptom": "The first car crashed once in about {firstIn} cut-ins, nearly always when the other car braked.", "cause": "Its emergency brake assumed that the other car keeps its speed.", "fix": "It now counts how hard the other car brakes. I kept the old version as the first car."},
+  {"title": "A Lucky Crash Won", "symptom": "The most ordinary crash of the search happened in only one of four repeats.", "cause": "It tried thousands of cut-ins nine times each. Sooner or later one passed by luck.", "fix": "Every find must now also crash in more than half of 300 further drives."}
+ ],
+ "testIntro": "{testCount} automated checks run in about {testSeconds} s. These are the main ones.",
+ "tests": [
+  "The brakes stop the car in the distance that physics says.",
+  "A harmless cut-in stays harmless.",
+  "Simulated traffic has the weather, speeds and distances I asked for.",
+  "Plain counting and both fast methods agree.",
+  "The fast method finds the rare crashes in every repeat.",
+  "The same start gives the same result every time."
+ ],
+ "notes": [
+  {"heading": "Where the Numbers Come From", "text": "A script reads every number on this page from saved study results."},
+  {"heading": "What Is Assumed", "text": "The closing speeds follow the shape that others found in 173,692 recorded lane changes. The spread of distances, weather, braking and all values of the car are my assumptions."},
+  {"heading": "What Is Left Out", "text": "The blue car only brakes and never steers away. There are two cars and no driver who steps in. Nobody behind can hit the blue car."},
+  {"heading": "References", "text": "Zhao and others (2017), IEEE Trans. Intelligent Transportation Systems. Thiemann and others (2008), Transportation Research Record. Au and Beck (2001). Rubinstein and Kroese (2004)."}
+ ],
+ "run": "# From the repository folder\ncmake -S engine -B build\ncmake --build build\n./build/crash_tests\n./build/estimate --looks 2\n# Every study, about an hour on two cores\n./build/study\n\n# Then, for this page's data\npython3 tools/export_web_data.py <site page folder> <site projects.json>"
+}

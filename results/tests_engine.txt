@@ -1,0 +1,12 @@
+quantileUndoesShare                      PASS  (0.0 s)
+diceGiveBackTheirCutIn                   PASS  (0.0 s)
+trafficHasTheRightShares                 PASS  (0.0 s)
+harmlessCutInsStayHarmless               PASS  (0.0 s)
+brakesStopAsPhysicsSays                  PASS  (0.0 s)
+watchingBrakesPreventsCrashes            PASS  (0.0 s)
+aCarThatHandsOverDoesNotCrash            PASS  (0.0 s)
+theSameSeedCountsTheSame                 PASS  (1.9 s)
+aBellCurveMixtureFitsItsPoints           PASS  (0.0 s)
+allMethodsAgree                          PASS  (14.2 s)
+rareCrashesAreFoundEveryTime             PASS  (15.1 s)
+11 of 11 tests passed

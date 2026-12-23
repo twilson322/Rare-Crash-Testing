@@ -1,0 +1,5 @@
+[
+  {"car": "first", "sensor luck": 0.02912573, "speed": 0.05762239, "range": 0.04616125, "closing speed": 0.03538381, "lane change time": 0.03234037, "other car brakes": 0.9999164, "road grip": 0.1321429, "visibility": 0.04427925},
+  {"car": "better", "sensor luck": 0.3940703, "speed": 0.397897, "range": 0.6001511, "closing speed": 0.5346612, "lane change time": 0.3863241, "other car brakes": 0.8991347, "road grip": 0.4998688, "visibility": 0.9484752},
+  {"car": "final", "sensor luck": 0.228055, "speed": 0.3109961, "range": 0.6093515, "closing speed": 0.9418015, "lane change time": 0.2640872, "other car brakes": 0.7467502, "road grip": 0.9504253, "visibility": 0.3406165}
+]
