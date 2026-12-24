@@ -2,40 +2,11 @@
 #include <functional>
 #include <vector>
 
+#include "crash/pilot.hpp"
 #include "crash/random.hpp"
 #include "crash/scenario.hpp"
 
 namespace crash {
-
-// The automated car: its sensors, its adaptive cruise control and its emergency brake.
-struct CarDesign {
-  // Sensors look every 50 ms.
-  double clear_range = 110;  // m at which half the looks see a car in clear air
-  double best_detection = 0.98;
-  double range_noise = 0.25;    // m
-  double rate_noise = 0.25;     // m/s
-  double side_noise = 0.12;     // m
-  int looks_needed = 3;         // of the last five before the car believes what it sees
-  double least_visibility = 0;  // below this it hands over to the driver and is not driving
-  // Between seeing and braking.
-  double reaction = 0.15;   // s
-  double brake_lag = 0.15;  // s for the brakes to build up
-  // Adaptive cruise control.
-  double time_gap = 1.5;       // s to the car ahead
-  double comfort_braking = 3;  // m/s2, the most it may use
-  // Emergency brake. It acts when stopping in time would take this much braking, or when a crash is
-  // this close.
-  bool watches_brakes = true;                      // counts how hard the car ahead is braking
-  double partial_need = 3.0, full_need = 4.5;      // m/s2
-  double partial_time = 1.8, full_time = 1.1;      // s
-  double partial_braking = 5, full_braking = 9.5;  // m/s2
-};
-
-constexpr double kStep = 0.05;   // s
-constexpr double kLongest = 12;  // s
-constexpr int kSteps = 240;
-constexpr int kNoisePerStep = 4;
-constexpr double kCarLength = 4.8, kCarWidth = 1.9, kLaneWidth = 3.6;  // m
 
 struct Moment {
   double time, gap, side, ego_speed, lead_speed, ego_braking;
@@ -57,6 +28,9 @@ struct Result {
 template <class Noise>
 Result drive(const CutIn& cut_in, const CarDesign& car, Noise&& noise,
              std::vector<Moment>* record = nullptr);
+
+// Where the other car is at a moment of its lane change, in m to the side of the lane's center.
+double sideAt(const CutIn& cut_in, double time);
 
 Result driveRandom(const CutIn& cut_in, const CarDesign& car, Random& random,
                    std::vector<Moment>* record = nullptr);

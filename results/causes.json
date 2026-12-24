@@ -1,5 +1,5 @@
 [
-  {"car": "first", "sensor luck": 0.02912573, "speed": 0.05762239, "range": 0.04616125, "closing speed": 0.03538381, "lane change time": 0.03234037, "other car brakes": 0.9999164, "road grip": 0.1321429, "visibility": 0.04427925},
-  {"car": "better", "sensor luck": 0.3940703, "speed": 0.397897, "range": 0.6001511, "closing speed": 0.5346612, "lane change time": 0.3863241, "other car brakes": 0.8991347, "road grip": 0.4998688, "visibility": 0.9484752},
-  {"car": "final", "sensor luck": 0.228055, "speed": 0.3109961, "range": 0.6093515, "closing speed": 0.9418015, "lane change time": 0.2640872, "other car brakes": 0.7467502, "road grip": 0.9504253, "visibility": 0.3406165}
+  {"car": "first", "sensor luck": 0.0312409, "speed": 0.0599761, "range": 0.04339143, "closing speed": 0.03609021, "lane change time": 0.03183552, "other car brakes": 0.9996277, "road grip": 0.1375711, "visibility": 0.04788618},
+  {"car": "better", "sensor luck": 0.4101938, "speed": 0.415151, "range": 0.5965974, "closing speed": 0.5453393, "lane change time": 0.408614, "other car brakes": 0.920048, "road grip": 0.5095395, "visibility": 0.9582019},
+  {"car": "final", "sensor luck": 0.2275138, "speed": 0.3072392, "range": 0.6040371, "closing speed": 0.9469426, "lane change time": 0.2722217, "other car brakes": 0.7457633, "road grip": 0.9570942, "visibility": 0.325815}
 ]

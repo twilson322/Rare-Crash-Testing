@@ -5,6 +5,7 @@
 #include <utility>
 #include <vector>
 
+#include "crash/cars.hpp"
 #include "crash/estimate.hpp"
 
 using namespace crash;
@@ -17,12 +18,6 @@ void check(bool right, const char* what, double value) {
     std::printf("  %s (%g)\n", what, value);
     passed = false;
   }
-}
-
-Setup firstCar() {
-  Setup setup;
-  setup.car.watches_brakes = false;
-  return setup;
 }
 
 CutIn harmless() {
@@ -131,7 +126,7 @@ void theSameSeedCountsTheSame() {
 
 void allMethodsAgree() {
   const Estimate counted = countCrashes(firstCar(), 1500000, 9, 2);
-  const Estimate focused = focusOnCrashes(firstCar(), 60000, 9, {}, 2);
+  const Estimate focused = focusRepeatedly(firstCar(), 60000, 9, 2);
   double levels = 0;
   for (int run = 0; run < 12; ++run) {
     levels += climbDownLevels(firstCar(), 50 + run).probability / 12;
@@ -146,9 +141,27 @@ void allMethodsAgree() {
 
 void rareCrashesAreFoundEveryTime() {
   for (int seed = 1; seed <= 4; ++seed) {
-    const double found = focusOnCrashes(Setup{}, 60000, seed, {}, 2).probability;
+    const double found = focusOnCrashes(betterCar(), 60000, seed, {}, 2).probability;
     check(found > 2.6e-5 && found < 3.4e-5, "one run is off", found);
   }
+}
+
+// The density of the heavy-tailed mixture has to match its draws, or every weight is wrong.
+void theMixtureHasTheDensityOfItsDraws() {
+  Random random(12);
+  const Mixture mixture = Mixture::standard();
+  constexpr int kDraws = 200000;
+  double sum = 0;
+  for (int draw = 0; draw < kDraws; ++draw) {
+    const Dice dice = mixture.draw(random);
+    double square = 0;
+    for (const double value : dice) {
+      square += value * value;
+    }
+    const double wanted = std::exp(-0.5 * square) / std::pow(2 * 3.14159265358979, 4);
+    sum += wanted / std::exp(mixture.logDensity(dice)) / kDraws;
+  }
+  check(std::abs(sum - 1) < 0.02, "weights do not add up to one", sum);
 }
 
 void aBellCurveMixtureFitsItsPoints() {
@@ -183,6 +196,7 @@ int main() {
       {"watchingBrakesPreventsCrashes", watchingBrakesPreventsCrashes},
       {"aCarThatHandsOverDoesNotCrash", aCarThatHandsOverDoesNotCrash},
       {"theSameSeedCountsTheSame", theSameSeedCountsTheSame},
+      {"theMixtureHasTheDensityOfItsDraws", theMixtureHasTheDensityOfItsDraws},
       {"aBellCurveMixtureFitsItsPoints", aBellCurveMixtureFitsItsPoints},
       {"allMethodsAgree", allMethodsAgree},
       {"rareCrashesAreFoundEveryTime", rareCrashesAreFoundEveryTime}};

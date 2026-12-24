@@ -67,7 +67,7 @@ int main(int argc, char** argv) {
       options.method == "count" ? countCrashes(options.setup, options.drives, options.seed, threads)
       : options.method == "levels"
           ? climbDownLevels(options.setup, options.seed)
-          : focusOnCrashes(options.setup, options.drives, options.seed, {}, threads);
+          : focusRepeatedly(options.setup, options.drives / kSearches, options.seed, threads);
   std::printf("%.3g crashes per cut-in, 95%% sure of %.3g to %.3g, from %ld drives\n",
               estimate.probability, std::max(0.0, estimate.low()), estimate.high(),
               estimate.drives);

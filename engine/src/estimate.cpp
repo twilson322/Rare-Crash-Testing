@@ -12,6 +12,8 @@
 namespace crash {
 namespace {
 constexpr double kLogRootTwoPi = 0.91893853320467274178;
+constexpr double kPi = 3.14159265358979323846;
+constexpr int kFreedom = 4;  // of Student's t, lower means heavier tails
 
 Dice rolled(Random& random) {
   Dice dice;
@@ -79,11 +81,12 @@ double logDensityOf(const Mixture::Part& part, const Dice& dice) {
     solved[row] = left / part.root[row * kInputs + row];
     square += solved[row] * solved[row];
   }
-  return part.log_scale - 0.5 * square;
+  return part.log_scale - 0.5 * (kFreedom + kInputs) * std::log1p(square / kFreedom);
 }
 
 double logScaleOf(const std::array<double, kInputs * kInputs>& root) {
-  double scale = -kInputs * kLogRootTwoPi;
+  double scale = std::lgamma(0.5 * (kFreedom + kInputs)) - std::lgamma(0.5 * kFreedom) -
+                 0.5 * kInputs * std::log(kFreedom * kPi);
   for (int k = 0; k < kInputs; ++k) {
     scale -= std::log(root[k * kInputs + k]);
   }
@@ -115,10 +118,11 @@ Estimate countCrashes(const Setup& setup, long drives, std::uint64_t seed, int t
 
 Mixture Mixture::standard() {
   Mixture mixture;
-  Part part{1, {}, {}, -kInputs * kLogRootTwoPi};
+  Part part{1, {}, {}, 0};
   for (int k = 0; k < kInputs; ++k) {
     part.root[k * kInputs + k] = 1;
   }
+  part.log_scale = logScaleOf(part.root);
   mixture.parts_.push_back(part);
   return mixture;
 }
@@ -133,7 +137,14 @@ Dice Mixture::draw(Random& random) const {
     }
     pick -= part.share;
   }
-  const Dice noise = rolled(random);
+  Dice noise = rolled(random);
+  double square = 0;
+  for (int k = 0; k < kFreedom; ++k) {
+    square += std::pow(random.normal(), 2);
+  }
+  for (double& value : noise) {
+    value *= std::sqrt(kFreedom / square);
+  }
   Dice dice = chosen->center;
   for (int row = 0; row < kInputs; ++row) {
     for (int k = 0; k <= row; ++k) {
@@ -325,6 +336,28 @@ Estimate focusOnCrashes(const Setup& setup, long final_drives, std::uint64_t see
     *learned = focus;
   }
   return estimate;
+}
+
+Estimate focusRepeatedly(const Setup& setup, long final_drives, std::uint64_t seed, int threads) {
+  constexpr double kErrorsWide = 2.776;  // of Student's t for five runs
+  static_assert(kSearches == 5);
+  Estimate all;
+  double square = 0;
+  for (int run = 0; run < kSearches; ++run) {
+    Estimate one = focusOnCrashes(setup, final_drives, seed * kSearches + run, {}, threads);
+    all.probability += one.probability / kSearches;
+    square += one.probability * one.probability / kSearches;
+    all.drives += one.drives;
+    for (Crash& crash : one.crashes) {
+      crash.weight /= kSearches;
+      all.crashes.push_back(crash);
+    }
+  }
+  const double spread = std::sqrt(std::max(0.0, square - all.probability * all.probability));
+  all.relative_error =
+      all.probability > 0 ? spread / std::sqrt(kSearches - 1.0) / all.probability : 1;
+  all.errors_wide = kErrorsWide;
+  return all;
 }
 
 Estimate climbDownLevels(const Setup& setup, std::uint64_t seed, const LevelOptions& options,

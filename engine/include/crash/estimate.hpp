@@ -22,16 +22,19 @@ struct Estimate {
   double probability = 0;
   double relative_error = 1;  // standard error divided by the probability
   long drives = 0;            // simulated in total, including those spent on learning where to look
+  double errors_wide = 1.96;  // standard errors on each side that hold the answer 95% of the time
   std::vector<Crash> crashes;
 
-  double low() const { return probability * (1 - 1.96 * relative_error); }
-  double high() const { return probability * (1 + 1.96 * relative_error); }
+  double reach() const { return errors_wide * relative_error; }
+  double low() const { return probability * (1 - reach()); }
+  double high() const { return probability * (1 + reach()); }
 };
 
 // Drives at random, as in traffic, and counts.
 Estimate countCrashes(const Setup& setup, long drives, std::uint64_t seed, int threads = 1);
 
-// Several bell curves in the space of the eight dice.
+// Several bell curves in the space of the eight dice, with heavier tails than ordinary ones
+// (Student's t), so that unusual kinds of crash are still tried now and then.
 class Mixture {
  public:
   struct Part {
@@ -70,7 +73,7 @@ struct FocusOptions {
   int parts = 6;
   int rounds = 4;
   int learning_drives = 12000;  // in each round
-  double widening = 1.5;        // of every spread, so that the edges of a crash region are seen too
+  double widening = 1.2;        // of every spread, so that the edges of a crash region are seen too
   double ordinary_share = 0.1;  // of the final drives still come from plain traffic
 };
 // Importance sampling. Scouts find where crashes happen, a few rounds learn the shape of those
@@ -79,6 +82,12 @@ struct FocusOptions {
 Estimate focusOnCrashes(const Setup& setup, long final_drives, std::uint64_t seed,
                         const FocusOptions& options = {}, int threads = 1,
                         Mixture* learned = nullptr);
+
+// Runs the whole search several times and averages. One search can miss a rare kind of crash
+// without noticing. How far the runs lie apart shows that, so the range comes from there.
+constexpr int kSearches = 5;
+Estimate focusRepeatedly(const Setup& setup, long final_drives, std::uint64_t seed,
+                         int threads = 1);
 
 // The crash that is most likely to happen: the shortest set of dice that still crashes with typical
 // sensor errors, found by a simple evolution strategy.

@@ -1,11 +1,11 @@
 [
-  {"car": "first", "method": "focus", "probability": 0.001789682, "relative_error": 0.006825241, "drives": 308000, "crashes": 109739},
-  {"car": "first", "method": "levels", "probability": 0.001595, "relative_error": 0.1817668, "drives": 10000, "crashes": 319},
-  {"car": "first", "method": "count", "probability": 0.00174525, "relative_error": 0.01196854, "drives": 4000000, "crashes": 6981},
-  {"car": "better", "method": "focus", "probability": 2.908244e-05, "relative_error": 0.01479011, "drives": 356000, "crashes": 81303},
-  {"car": "better", "method": "levels", "probability": 4.635e-05, "relative_error": 0.246607, "drives": 18000, "crashes": 927},
-  {"car": "better", "method": "count", "probability": 2.933333e-05, "relative_error": 0.03370999, "drives": 3e+07, "crashes": 880},
-  {"car": "final", "method": "focus", "probability": 2.938521e-06, "relative_error": 0.1510687, "drives": 380000, "crashes": 60333},
-  {"car": "final", "method": "levels", "probability": 7.4e-06, "relative_error": 0.2778537, "drives": 22000, "crashes": 1480},
-  {"car": "final", "method": "count", "probability": 2.408333e-06, "relative_error": 0.05882353, "drives": 1.2e+08, "crashes": 289}
+  {"car": "first", "method": "focus", "probability": 0.001776045, "relative_error": 0.002223167, "reach": 0.006171512, "drives": 840000, "crashes": 173250},
+  {"car": "first", "method": "levels", "probability": 0.001595, "relative_error": 0.1817668, "reach": 0.356263, "drives": 10000, "crashes": 319},
+  {"car": "first", "method": "count", "probability": 0.00174525, "relative_error": 0.01196854, "reach": 0.02345834, "drives": 4000000, "crashes": 6981},
+  {"car": "better", "method": "focus", "probability": 2.938728e-05, "relative_error": 0.002323492, "reach": 0.006450013, "drives": 1108000, "crashes": 123577},
+  {"car": "better", "method": "levels", "probability": 4.635e-05, "relative_error": 0.246607, "reach": 0.4833496, "drives": 18000, "crashes": 927},
+  {"car": "better", "method": "count", "probability": 2.933333e-05, "relative_error": 0.03370999, "reach": 0.06607159, "drives": 3e+07, "crashes": 880},
+  {"car": "final", "method": "focus", "probability": 2.450019e-06, "relative_error": 0.005750851, "reach": 0.01596436, "drives": 1228000, "crashes": 106245},
+  {"car": "final", "method": "levels", "probability": 7.4e-06, "relative_error": 0.2778537, "reach": 0.5445933, "drives": 22000, "crashes": 1480},
+  {"car": "final", "method": "count", "probability": 2.408333e-06, "relative_error": 0.05882353, "reach": 0.1152941, "drives": 1.2e+08, "crashes": 289}
 ]

@@ -1,4 +1,5 @@
 // Runs the studies and writes each to results/<name>.json. Usage: study [name ...]
+#include <atomic>
 #include <cmath>
 #include <cstdio>
 #include <cstring>
@@ -11,12 +12,14 @@
 #include <utility>
 #include <vector>
 
+#include "crash/cars.hpp"
 #include "crash/estimate.hpp"
 
 using namespace crash;
 
 namespace {
 constexpr long kFocusDrives = 200000;
+constexpr long kRunDrives = 60000;  // in each run of focusRepeatedly
 
 int threads() {
   return int(std::max(1u, std::thread::hardware_concurrency()));
@@ -36,6 +39,7 @@ class Row {
   Row& add(const Estimate& estimate) {
     return add("probability", estimate.probability)
         .add("relative_error", estimate.relative_error)
+        .add("reach", estimate.reach())
         .add("drives", double(estimate.drives))
         .add("crashes", double(estimate.crashes.size()));
   }
@@ -66,21 +70,6 @@ void save(const std::string& name, const std::vector<Row>& rows) {
   std::fflush(stdout);
 }
 
-Setup firstCar() {
-  Setup setup;
-  setup.car.watches_brakes = false;
-  return setup;
-}
-Setup betterCar() {
-  return {};
-}
-Setup finalCar() {
-  Setup setup;
-  setup.car.looks_needed = 2;
-  setup.car.time_gap = 2;
-  setup.car.least_visibility = 0.6;
-  return setup;
-}
 const std::vector<std::pair<std::string, Setup>>& cars() {
   static const std::vector<std::pair<std::string, Setup>> all = {
       {"first", firstCar()}, {"better", betterCar()}, {"final", finalCar()}};
@@ -96,7 +85,7 @@ void methods() {
     rows.push_back(Row()
                        .add("car", name)
                        .add("method", "focus")
-                       .add(focusOnCrashes(setup, kFocusDrives, 1, {}, threads())));
+                       .add(focusRepeatedly(setup, kRunDrives, 1, threads())));
     rows.push_back(Row().add("car", name).add("method", "levels").add(climbDownLevels(setup, 1)));
     rows.push_back(Row()
                        .add("car", name)
@@ -106,26 +95,47 @@ void methods() {
   }
 }
 
-// Repeats each fast method many times, to see whether its error bars tell the truth.
+// Repeats every fast method many times, to see whether its range tells the truth.
 void repeats() {
-  constexpr int kRepeats = 60;
+  constexpr int kRepeats = 48;
+  using Method = std::function<Estimate(const Setup&, int seed)>;
+  const std::vector<std::pair<std::string, Method>> methods = {
+      {"focus",
+       [](const Setup& setup, int seed) { return focusRepeatedly(setup, kRunDrives, seed); }},
+      {"once",
+       [](const Setup& setup, int seed) { return focusOnCrashes(setup, kRunDrives, seed); }},
+      {"levels", [](const Setup& setup, int seed) { return climbDownLevels(setup, seed); }}};
   std::vector<Row> rows;
-  for (const auto& [name, setup] : cars()) {
-    for (const bool focus : {true, false}) {
-      std::vector<double> found, errors;
+  for (const auto& [car, setup] : cars()) {
+    for (const auto& [name, method] : methods) {
+      std::vector<Estimate> found(kRepeats);
+      std::atomic<int> next{0};
+      const auto job = [&, &setup = setup, &method = method] {
+        for (int repeat; (repeat = next++) < kRepeats;) {
+          found[repeat] = method(setup, 100 + repeat);
+          found[repeat].crashes = {};
+        }
+      };
+      std::vector<std::thread> helpers;
+      for (int helper = 1; helper < threads(); ++helper) {
+        helpers.emplace_back(job);
+      }
+      job();
+      for (std::thread& helper : helpers) {
+        helper.join();
+      }
+      std::vector<double> probability, reach;
       double drives = 0;
-      for (int repeat = 0; repeat < kRepeats; ++repeat) {
-        const Estimate estimate = focus ? focusOnCrashes(setup, 60000, 100 + repeat, {}, threads())
-                                        : climbDownLevels(setup, 100 + repeat);
-        found.push_back(estimate.probability);
-        errors.push_back(estimate.relative_error);
+      for (const Estimate& estimate : found) {
+        probability.push_back(estimate.probability);
+        reach.push_back(estimate.reach());
         drives += double(estimate.drives) / kRepeats;
       }
       rows.push_back(Row()
-                         .add("car", name)
-                         .add("method", focus ? "focus" : "levels")
-                         .add("probability", found)
-                         .add("relative_error", errors)
+                         .add("car", car)
+                         .add("method", name)
+                         .add("probability", probability)
+                         .add("reach", reach)
                          .add("drives", drives));
     }
     save("repeats", rows);
@@ -153,8 +163,7 @@ void fixes() {
   for (const auto& [name, change] : changes) {
     Setup setup = betterCar();
     change(setup.car);
-    rows.push_back(
-        Row().add("fix", name).add(focusOnCrashes(setup, kFocusDrives, 5, {}, threads())));
+    rows.push_back(Row().add("fix", name).add(focusRepeatedly(setup, kRunDrives, 5, threads())));
     save("fixes", rows);
   }
 }
@@ -266,7 +275,7 @@ void assumptions() {
     Setup setup = finalCar();
     change(setup.traffic);
     rows.push_back(
-        Row().add("change", name).add(focusOnCrashes(setup, kFocusDrives, 13, {}, threads())));
+        Row().add("change", name).add(focusRepeatedly(setup, kRunDrives, 13, threads())));
   }
   save("assumptions", rows);
 }

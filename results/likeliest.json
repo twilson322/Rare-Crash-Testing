@@ -1,5 +1,5 @@
 [
-  {"car": "first", "ego_speed": 30.32414, "range": 34.33755, "closing_speed": 0.8298239, "lane_change": 5.009268, "lead_braking": 4.179793, "braking_after": 2.525517, "grip": 0.824134, "visibility": 0.9438328, "times_rarer": 61.15854},
-  {"car": "better", "ego_speed": 30.90463, "range": 50.11195, "closing_speed": 1.324255, "lane_change": 5.139713, "lead_braking": 2.323986, "braking_after": 2.676085, "grip": 0.8253859, "visibility": 0.4000571, "times_rarer": 2288.517},
-  {"car": "final", "ego_speed": 31.12569, "range": 28.58066, "closing_speed": 3.704225, "lane_change": 4.430556, "lead_braking": 2.727169, "braking_after": 1.819825, "grip": 0.2777744, "visibility": 0.9397045, "times_rarer": 9551.755}
+  {"car": "first", "ego_speed": 30.01926, "range": 37.5778, "closing_speed": 0.8695025, "lane_change": 4.95099, "lead_braking": 4.237351, "braking_after": 2.623021, "grip": 0.8583629, "visibility": 0.9461982, "times_rarer": 64.21182},
+  {"car": "better", "ego_speed": 30.10369, "range": 47.11216, "closing_speed": 1.361338, "lane_change": 4.830748, "lead_braking": 2.610702, "braking_after": 2.672474, "grip": 0.8200459, "visibility": 0.4051368, "times_rarer": 2118.446},
+  {"car": "final", "ego_speed": 29.32221, "range": 39.58693, "closing_speed": 4.929595, "lane_change": 4.692299, "lead_braking": 2.485944, "braking_after": 2.260153, "grip": 0.2532126, "visibility": 0.9250441, "times_rarer": 8347.007}
 ]

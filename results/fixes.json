@@ -1,11 +1,11 @@
 [
-  {"fix": "no change", "probability": 2.957334e-05, "relative_error": 0.01381152, "drives": 364000, "crashes": 81145},
-  {"fix": "believes after 2 looks", "probability": 1.35086e-05, "relative_error": 0.01543182, "drives": 372000, "crashes": 75553},
-  {"fix": "reacts in half the time", "probability": 2.674629e-05, "relative_error": 0.01469909, "drives": 364000, "crashes": 82662},
-  {"fix": "brakes build up in half the time", "probability": 2.783961e-05, "relative_error": 0.02407874, "drives": 364000, "crashes": 80992},
-  {"fix": "sees 40 m farther", "probability": 1.410768e-05, "relative_error": 0.01464474, "drives": 376000, "crashes": 72232},
-  {"fix": "keeps 2 s of distance", "probability": 2.831745e-05, "relative_error": 0.01568642, "drives": 360000, "crashes": 79085},
-  {"fix": "brakes harder in comfort", "probability": 2.752386e-05, "relative_error": 0.01359589, "drives": 364000, "crashes": 83143},
-  {"fix": "emergency brake acts sooner", "probability": 2.350956e-05, "relative_error": 0.01260038, "drives": 372000, "crashes": 80763},
-  {"fix": "hands over in thick spray", "probability": 3.814079e-06, "relative_error": 0.05461633, "drives": 380000, "crashes": 58024}
+  {"fix": "no change", "probability": 2.919804e-05, "relative_error": 0.005282428, "reach": 0.01466402, "drives": 1104000, "crashes": 122037},
+  {"fix": "believes after 2 looks", "probability": 1.339969e-05, "relative_error": 0.009411857, "reach": 0.02612731, "drives": 1148000, "crashes": 121968},
+  {"fix": "reacts in half the time", "probability": 2.645412e-05, "relative_error": 0.01655007, "reach": 0.04594301, "drives": 1104000, "crashes": 120835},
+  {"fix": "brakes build up in half the time", "probability": 2.723496e-05, "relative_error": 0.009093653, "reach": 0.02524398, "drives": 1112000, "crashes": 123049},
+  {"fix": "sees 40 m farther", "probability": 1.45975e-05, "relative_error": 0.007936892, "reach": 0.02203281, "drives": 1144000, "crashes": 108580},
+  {"fix": "keeps 2 s of distance", "probability": 2.770556e-05, "relative_error": 0.01032713, "reach": 0.0286681, "drives": 1112000, "crashes": 120933},
+  {"fix": "brakes harder in comfort", "probability": 2.706758e-05, "relative_error": 0.00546007, "reach": 0.01515715, "drives": 1120000, "crashes": 123490},
+  {"fix": "emergency brake acts sooner", "probability": 2.345137e-05, "relative_error": 0.005192308, "reach": 0.01441385, "drives": 1128000, "crashes": 117738},
+  {"fix": "hands over in thick spray", "probability": 3.833244e-06, "relative_error": 0.04301065, "reach": 0.1193976, "drives": 1196000, "crashes": 90471}
 ]

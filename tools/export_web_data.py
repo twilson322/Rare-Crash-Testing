@@ -16,7 +16,7 @@ from types import SimpleNamespace
 from page_export import require, study, write
 
 CARS = {"first": "First", "better": "Better", "final": "Final"}
-STUDIES = ("methods", "repeats", "fixes", "causes", "map", "assumptions", "likeliest")
+STUDIES = ("methods", "repeats", "fixes", "causes", "map", "assumptions", "likeliest", "gazebo")
 SPEEDS_ON_CHART = 7  # rows of the map, the rest have almost no traffic
 JUDGE_TRIES = 60  # drives with new sensor errors behind the page's verdict on a cut-in
 LIVE_FOCUS_DRIVES = 60000  # the same as in the repeats study
@@ -52,12 +52,17 @@ def drives_by_counting(probability, relative_error):
 
 
 def car_defaults():
-    text = Path("engine/include/crash/drive.hpp").read_text()
+    text = Path("engine/include/crash/pilot.hpp").read_text()
     return {name: float(value) for name, value in re.findall(r"(\w+) = (\d[\d.e-]*)", text)}
 
 
+def searches_in_a_run():
+    text = Path("engine/include/crash/estimate.hpp").read_text()
+    return int(re.search(r"kSearches = (\d+)", text).group(1))
+
+
 def fast_answer(results, car):
-    """The fast method's answer from all its repeats, and how much a single run differs from it."""
+    """The fast method's answer from all its repeats, and how much one of them differs from it."""
     row = pick(results.repeats, car=car, method="focus")
     probability = statistics.mean(row["probability"])
     return {
@@ -81,8 +86,8 @@ def share_right(results, car, method):
     """
     truth = fast_answer(results, car)["probability"]
     row = pick(results.repeats, car=car, method=method)
-    runs = list(zip(row["probability"], row["relative_error"], strict=True))
-    held = [abs(value - truth) <= 1.96 * error * value for value, error in runs]
+    runs = list(zip(row["probability"], row["reach"], strict=True))
+    held = [abs(value - truth) <= reach * value for value, reach in runs]
     return sum(held) / len(held)
 
 
@@ -91,6 +96,25 @@ def typical_error(results, car, method):
     truth = fast_answer(results, car)["probability"]
     row = pick(results.repeats, car=car, method=method)
     return statistics.median(abs(value / truth - 1) for value in row["probability"])
+
+
+def replays(results, car=None):
+    """Whether each replayed cut-in crashed in the engine and in Gazebo."""
+    return [
+        (row["engine"]["crashed"], row["gazebo"]["crashed"])
+        for row in results.gazebo
+        if car in (None, row["car"])
+    ]
+
+
+def share_alike(pairs):
+    return 100 * sum(mine == theirs for mine, theirs in pairs) / len(pairs)
+
+
+def more_crashes(pairs):
+    """By how many percent Gazebo crashes more often than the engine."""
+    mine, theirs = (sum(pair[side] for pair in pairs) for side in (0, 1))
+    return 100 * (theirs / mine - 1)
 
 
 def by_closing_speed(results, car, what):
@@ -121,7 +145,9 @@ def check_claims(results):
         require(
             abs(mismatch(results, car)) < 2.5 * spread, f"the methods disagree on the {car} car"
         )
-        require(share_right(results, car, "focus") > 0.75, "the fast method's range is too narrow")
+        require(share_right(results, car, "focus") > 0.87, "the fast method's range is too narrow")
+        require(share_alike(replays(results, car)) > 90, f"Gazebo disagrees on the {car} car")
+        require(more_crashes(replays(results, car)) > 0, "Gazebo no longer crashes more often")
 
     first, better, final = (pick(results.causes, car=car) for car in CARS)
     things = [key for key in first if key not in ("car", "sensor luck")]
@@ -206,7 +232,11 @@ def methods_table(results):
 
 
 def repeats_table(results):
-    names = {"focus": "Looks where crashes are", "levels": "Step by step only"}
+    names = {
+        "focus": f"{searches_in_a_run()} searches",
+        "once": "One search",
+        "levels": "Step by step only",
+    }
     rows = []
     for car, car_name in CARS.items():
         for method, name in names.items():
@@ -220,6 +250,20 @@ def repeats_table(results):
             )
     return table(
         ["Car", "Method", "Typical distance from the right answer", "Runs with it in range"], rows
+    )
+
+
+def gazebo_table(results):
+    rows = []
+    for car, name in CARS.items():
+        pairs = replays(results, car)
+        rows.append(
+            [name, *[str(pairs.count(pair)) for pair in ((True, True), (False, False))]]
+            + [str(pairs.count(pair)) for pair in ((False, True), (True, False))]
+            + [f"{share_alike(pairs):.0f}%"]
+        )
+    return table(
+        ["Car", "Both crash", "Both safe", "Only Gazebo", "Only my engine", "Same end"], rows
     )
 
 
@@ -313,7 +357,9 @@ def numbers_for_text(results):
     needed = drives_by_counting(final["probability"], final["relative_error"])
     base = pick(results.assumptions, change="as assumed")["probability"]
     shares = [share_right(results, car, "focus") for car in CARS]
-    step_shares = [share_right(results, car, "levels") for car in CARS]
+    once = {car: share_right(results, car, "once") for car in CARS}
+    least_sure = min(once, key=once.get)
+    pairs = replays(results)
     defaults = results.defaults
     return {
         **{f"{car}In": round_two(1 / fast[car]["probability"]) for car in CARS},
@@ -326,8 +372,13 @@ def numbers_for_text(results):
         "repeats": str(len(results.repeats[0]["probability"])),
         "rightLow": f"{100 * min(shares):.0f}",
         "rightHigh": f"{100 * max(shares):.0f}",
-        "stepsLow": f"{100 * min(step_shares):.0f}",
-        "stepsHigh": f"{100 * max(step_shares):.0f}",
+        "onceLow": f"{100 * once[least_sure]:.0f}",
+        "onceWorst": least_sure,
+        "searches": str(searches_in_a_run()),
+        "gazeboCutIns": f"{len(pairs):,}",
+        "gazeboEach": str(len(replays(results, "final"))),
+        "gazeboAgree": f"{share_alike(pairs):.0f}",
+        "gazeboMore": f"{more_crashes(replays(results, 'final')):.0f}",
         "tries": str(JUDGE_TRIES),
         "looksPerSecond": f"{1 / defaults['kStep']:.0f}",
         "firstLooks": f"{defaults['looks_needed']:.0f}",
@@ -398,6 +449,7 @@ def main(site_folder, registry_path):
         "cars": cars_table(results),
         "methods": methods_table(results),
         "repeats": repeats_table(results),
+        "gazebo": gazebo_table(results),
         "causes": causes_table(results),
         "fixes": fixes_table(results),
         "speeds": speeds_chart(results),
