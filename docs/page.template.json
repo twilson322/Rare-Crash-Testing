@@ -1,7 +1,7 @@
 {
  "summary": "A simulated self-driving car, tested against cars that cut in, with a fast way to measure crashes that happen once in hundreds of thousands of drives.",
  "coverAlt": "A yellow car cutting in front of a blue self-driving car on a highway at dusk",
- "dek": "A good self-driving car crashes so rarely that you can hardly test it. I built a simulation that goes looking for the crashes, measures how often they happen, and says how to prevent them.",
+ "dek": "A good self-driving car crashes so rarely that random test drives almost never show a crash. I built a simulation that finds the crashes, measures how often they happen, and shows which changes prevent them.",
  "figures": [
   {
    "value": "1 in {firstIn}",
@@ -96,7 +96,7 @@
   },
   {
    "short": "Many repeats",
-   "heading": "Can It Be Trusted Every Time?",
+   "heading": "How Often Its Range Is Right",
    "chart": "@repeats",
    "text": [
     "A fast method is only useful if it knows how wrong it can be. I ran each one {repeats} times. Its range should hold the right answer in about 95% of the runs.",
@@ -165,7 +165,7 @@
   {
    "title": "A Lucky Crash Won",
    "symptom": "The most ordinary crash of the search happened in only one of four repeats.",
-   "cause": "It tried thousands of cut-ins nine times each. Sooner or later one passed by luck.",
+   "cause": "It tried thousands of cut-ins nine times each. With that many tries, some passed by luck.",
    "fix": "Every find must now also crash in more than half of 300 further drives."
   },
   {
