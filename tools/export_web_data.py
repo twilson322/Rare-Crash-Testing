@@ -192,8 +192,8 @@ def cars_table(results):
     return table(
         [
             "Car",
-            "Watches brakes",
-            "Looks needed",
+            "Detects braking",
+            "Detections needed",
             "Distance",
             "Hands over in spray",
             "Crashes per cut-in",
@@ -210,7 +210,7 @@ def cars_table(results):
 
 
 def methods_table(results):
-    names = {"count": "Random drives, counted", "focus": "Looks where crashes are"}
+    names = {"count": "Random testing", "focus": "Importance sampling"}
     rows = []
     for car, car_name in CARS.items():
         for method, name in names.items():
@@ -228,7 +228,7 @@ def methods_table(results):
                     drives_text(row["drives"]),
                 ]
             )
-    return table(["Car", "Method", "Crashes per cut-in", "95% sure within", "Drives"], rows)
+    return table(["Car", "Method", "Crashes per cut-in", "95% range", "Drives"], rows)
 
 
 def repeats_table(results):
@@ -249,7 +249,7 @@ def repeats_table(results):
                 ]
             )
     return table(
-        ["Car", "Method", "Typical distance from the right answer", "Runs with it in range"], rows
+        ["Car", "Method", "Typical error", "Runs with it in range"], rows
     )
 
 
@@ -276,10 +276,10 @@ def causes_table(results):
         "range": "Unusual distance",
         "speed": "Unusual speed",
         "lane change time": "Unusually quick or slow merge",
-        "sensor luck": "Bad luck with the sensors",
+        "sensor luck": "Sensor errors",
     }
     return table(
-        ["Made ordinary", *[f"{name} car" for name in CARS.values()]],
+        ["Set to normal", *[f"{name} car" for name in CARS.values()]],
         [
             [name, *[f"{100 * pick(results.causes, car=car)[key]:.0f}%" for car in CARS]]
             for key, name in names.items()
@@ -291,8 +291,8 @@ def fixes_table(results):
     names = {
         "no change": "No change",
         "hands over in thick spray": "Hands over to the driver in thick spray",
-        "believes after 2 looks": "Believes after 2 looks, was 3",
-        "sees 40 m farther": "Sees 40 m farther",
+        "believes after 2 looks": "Reacts after 2 detections, was 3",
+        "sees 40 m farther": "Sensors reach 40 m farther",
         "emergency brake acts sooner": "Emergency brake acts sooner",
         "reacts in half the time": "Reacts in half the time",
         "brakes harder in comfort": "Normal braking may be harder",
